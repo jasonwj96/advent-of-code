@@ -1,9 +1,9 @@
 [package]
 name = "aoc-rust"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
-rust-version = "1.92.0"
+rust-version = "1.100.0"
 
 [dependencies]
-clap = { version = "4.5.56", features = ["derive"] }
-regex = "1.11.1"
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }

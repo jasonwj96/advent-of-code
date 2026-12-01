@@ -1,31 +1,25 @@
-use aoc_rust::year2025;
-use clap::Parser;
+use std::env;
+use aoc_rust::year2026::day01;
 
-#[derive(Parser)]
-#[command(author, version, about)]
-struct Args {
-    #[arg(long)]
-    year: u32,
 
-    #[arg(long)]
-    day: u32,
-}
+fn main() -> std::io::Result<()> {
+    let cwd = env::current_dir()?;
 
-fn main() {
-    let args = Args::parse();
+    let current_year = "2026";
+    let current_day = "01";
 
-    let cwd = std::env::current_dir().expect("Invalid path");
-    let input_path = cwd.join(format!("input/year{}/day{:02}.txt", args.year, args.day));
+    let path = cwd
+        .join("src")
+        .join(format!("year{}", current_year))
+        .join("inputs")
+        .join(format!("day{}.txt", current_day));
 
-    match (args.year, args.day) {
-        (2025, 1) => {
-            let input = year2025::day01::parse(input_path).unwrap();
-            println!("Year {}, day {}, Part 1: {}",args.year, args.day, year2025::day01::part1(&input));
-            println!("Year {}, day {}, Part 2: {}",args.year, args.day, year2025::day01::part2(&input));
-        },
-        (2025, 2) => {
-            let input = year2025::day01::parse(input_path).unwrap();
-        },
-        _ => panic!("Solution not implemented."),
-    }
+    let input = day01::parse(path)
+        .map_err(|e| std::io::Error::other(e))?;
+
+    let result = day01::part1(Ok(input));
+
+    println!("part 1: {}", result);
+
+    Ok(())
 }

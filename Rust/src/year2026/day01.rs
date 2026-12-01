@@ -1,42 +1,46 @@
 use std::collections::HashMap;
-use std::fs::File;
-use std::io::{BufRead, BufReader};
-use std::path::Path;
+use std::fmt::Display;
 
-type Input = Result<Vec<i32>, Box<dyn std::error::Error + Send + Sync>>;
-
-pub fn parse<P: AsRef<Path>>(path: P) -> Input {
-    let file = File::open(path)?;
-    let reader = BufReader::new(file);
-
-    let result = reader
+fn parse(input: &str) -> Vec<i64> {
+    input
         .lines()
-        .map(|line| Ok(line?.parse::<i32>()?))
-        .collect();
-
-    result
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .filter_map(|line| line.parse::<i64>().ok())
+        .collect()
 }
 
-pub fn part1(input: Input) -> i32 {
-    if let Ok(numbers) = input{
+pub fn part1(input: &str) -> impl Display {
+    let numbers = parse(input);
 
-        let mut counter: HashMap<i32, usize> = HashMap::new();
+    let mut counter: HashMap<i64, usize> = HashMap::new();
 
-        for number in numbers {
-            *counter.entry(number).or_insert(0) += 1;
-        }
-
-        // Sort by frequency (descending)
-        let mut frequencies: Vec<(i32, usize)> = counter.into_iter().collect();
-
-        frequencies.sort_by(|a, b| b.1.cmp(&a.1));
-
-        return frequencies
-            .iter()
-            .take(3)
-            .map(|(number, _count)| number)
-            .product()
+    for number in numbers {
+        *counter.entry(number).or_default() += 1;
     }
 
-    0
+    let mut frequencies: Vec<(i64, usize)> = counter.into_iter().collect();
+
+    frequencies.sort_by(|a, b| b.1.cmp(&a.1).then(b.0.cmp(&a.0)));
+
+    frequencies
+        .iter()
+        .take(3)
+        .map(|&(number, _)| number)
+        .product::<i64>()
+}
+
+pub fn part2(_input: &str) -> impl Display {
+    "not solved yet"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn part1_example() {
+        let input = "1\n2\n2\n3\n3\n3\n4";
+        assert_eq!(part1(input).to_string(), "24");
+    }
 }

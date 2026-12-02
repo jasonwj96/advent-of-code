@@ -2,7 +2,7 @@
 macro_rules! solutions {
     ($callback:ident) => {
         $callback! {
-            year2026 => day01,
+            year2026 => day01 day02
         }
     };
 }
